@@ -106,24 +106,65 @@ MARKET_DATA_TOOLS = frozenset({
 
 # Region-specific subscription guidance
 MARKET_DATA_SUBSCRIPTION_HINTS: dict[str, str] = {
-    "hk": (
-        "Market data requires quotes subscription.\n"
-        "Subscribe at: https://www.webullapp.hk/quote\n"
-        "Guide: https://developer.webull.hk/apis/docs/market-data-api/subscribe-quotes"
-    ),
-    "us": (
-        "Market data requires quotes subscription.\n"
-        "Subscribe at: https://www.webullapp.com/quote\n"
-        "Guide: https://developer.webull.com/apis/docs/market-data-api/subscribe-quotes"
-    ),
     "au": (
         "Market data requires quotes subscription.\n"
         "Subscribe at: https://www.webullapp.com.au/center/mall?targetTab=2\n"
         "Guide: https://developer.webull.com.au/apis/docs/market-data-api/subscribe-quotes"
     ),
+    "br": (
+        "Market data requires quotes subscription.\n"
+        "Subscribe at: https://www.webullapp.com.br/center/mall?targetTab=2\n"
+        "Guide: https://developer.webull.com.br/apis/docs/market-data-api/subscribe-quotes"
+    ),
+    "eu": (
+        "Market data requires quotes subscription.\n"
+        "Subscribe at: https://www.webullapp.eu/center/mall?targetTab=2\n"
+        "Guide: https://developer.webull.eu/apis/docs/market-data-api/subscribe-quotes"
+    ),
+    "hk": (
+        "Market data requires quotes subscription.\n"
+        "Subscribe at: https://www.webullapp.hk/center/mall?targetTab=2\n"
+        "Guide: https://developer.webull.hk/apis/docs/market-data-api/subscribe-quotes"
+    ),
     "jp": (
         "Market data requires quotes subscription.\n"
-        "Guide: https://developer.webull.co.jp/api-doc/quotes/"
+        "Subscribe at: https://www.webullapp.co.jp/center/mall?targetTab=2\n"
+        "Guide: https://developer.webull.co.jp/api-doc/market-data/subscribe-quotes/"
+    ),
+    "mx": (
+        "Market data requires quotes subscription.\n"
+        "Subscribe at: https://www.webullapp.com.mx/center/mall?targetTab=2\n"
+        "Guide: https://developer.webull.com.mx/apis/docs/market-data-api/subscribe-quotes"
+    ),
+    "my": (
+        "Market data requires quotes subscription.\n"
+        "Subscribe at: https://www.webullapp.com.my/center/mall?targetTab=2\n"
+        "Guide: https://developer.webull.com.my/apis/docs/market-data-api/subscribe-quotes"
+    ),
+    "sg": (
+        "Market data requires quotes subscription.\n"
+        "Subscribe at: https://www.webullapp.com.sg/center/mall?targetTab=2\n"
+        "Guide: https://developer.webull.com.sg/apis/docs/market-data-api/subscribe-quotes"
+    ),
+    "th": (
+        "Market data requires quotes subscription.\n"
+        "Subscribe at: https://www.webull.co.th/center/mall\n"
+        "Guide: https://developer.webull.co.th/apis/docs/market-data-api/subscribe-quotes"
+    ),
+    "uk": (
+        "Market data requires quotes subscription.\n"
+        "Subscribe at: https://www.webullapp.co.uk/center/mall?targetTab=2\n"
+        "Guide: https://developer.webull-uk.com/apis/docs/market-data-api/subscribe-quotes"
+    ),
+    "us": (
+        "Market data requires quotes subscription.\n"
+        "Subscribe at: https://www.webullapp.com/center/mall?targetTab=2\n"
+        "Guide: https://developer.webull.com/apis/docs/market-data-api/subscribe-quotes"
+    ),
+    "za": (
+        "Market data requires quotes subscription.\n"
+        "Subscribe at: https://www.webullapp.co.za/center/mall?targetTab=2\n"
+        "Guide: https://developer.webull.co.za/apis/docs/market-data-api/subscribe-quotes"
     ),
 }
 
@@ -132,15 +173,22 @@ def _get_market_data_hint(region_id: str | None = None) -> str:
     """Get market data subscription hint for the given region."""
     if region_id and region_id.lower() in MARKET_DATA_SUBSCRIPTION_HINTS:
         return MARKET_DATA_SUBSCRIPTION_HINTS[region_id.lower()]
-    return (
-        "Market data requires quotes subscription.\n\n"
-        "HK region:\n"
-        "  Subscribe: https://www.webullapp.hk/quote\n"
-        "  Guide: https://developer.webull.hk/apis/docs/market-data-api/subscribe-quotes\n\n"
-        "US region:\n"
-        "  Subscribe: https://www.webullapp.com/quote\n"
-        "  Guide: https://developer.webull.com/apis/docs/market-data-api/subscribe-quotes"
-    )
+    # Fallback: list every supported region so the user can find their own.
+    lines = ["Market data requires quotes subscription.", ""]
+    for code in sorted(MARKET_DATA_SUBSCRIPTION_HINTS):
+        hint = MARKET_DATA_SUBSCRIPTION_HINTS[code]
+        subscribe = ""
+        guide = ""
+        for raw in hint.split("\n"):
+            if raw.startswith("Subscribe at: "):
+                subscribe = raw[len("Subscribe at: "):]
+            elif raw.startswith("Guide: "):
+                guide = raw[len("Guide: "):]
+        lines.append(f"{code.upper()} region:")
+        lines.append(f"  Subscribe: {subscribe}")
+        lines.append(f"  Guide: {guide}")
+        lines.append("")
+    return "\n".join(lines).rstrip()
 
 
 def handle_sdk_exception(e: Exception, tool_name: str, region_id: str | None = None) -> str:
