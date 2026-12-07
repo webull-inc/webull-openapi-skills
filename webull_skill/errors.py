@@ -116,6 +116,11 @@ MARKET_DATA_SUBSCRIPTION_HINTS: dict[str, str] = {
         "Subscribe at: https://www.webullapp.com/quote\n"
         "Guide: https://developer.webull.com/apis/docs/market-data-api/subscribe-quotes"
     ),
+    "au": (
+        "Market data requires quotes subscription.\n"
+        "Subscribe at: https://www.webullapp.com.au/center/mall?targetTab=2\n"
+        "Guide: https://developer.webull.com.au/apis/docs/market-data-api/subscribe-quotes"
+    ),
     "jp": (
         "Market data requires quotes subscription.\n"
         "Guide: https://developer.webull.co.jp/api-doc/quotes/"
