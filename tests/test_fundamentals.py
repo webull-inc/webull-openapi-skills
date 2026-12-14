@@ -582,4 +582,4 @@ def test_new_fundamentals_tools_return_subscription_hint(tool_name: str):
     result = handle_sdk_exception(error, tool_name, "us")
 
     assert "Market data requires quotes subscription." in result
-    assert "https://www.webullapp.com/quote" in result
+    assert "https://www.webullapp.com/center/mall?targetTab=2" in result
