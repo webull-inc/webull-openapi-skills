@@ -171,6 +171,7 @@ Optional:
 | `WEBULL_MAX_ORDER_NOTIONAL_HKD` | `80000` | Max order value for HK market (HKD) |
 | `WEBULL_MAX_ORDER_NOTIONAL_CNH` | `70000` | Max order value for CN market (CNH) |
 | `WEBULL_MAX_ORDER_NOTIONAL_JPY` | `1500000` | Max order value for JP market (JPY) |
+| `WEBULL_MAX_ORDER_NOTIONAL_SGD` | `13000` | Max order value for SG market (SGD) |
 | `WEBULL_MAX_ORDER_QUANTITY` | `1000` | Max shares per order |
 | `WEBULL_SYMBOL_WHITELIST` | (none) | Comma-separated allowed symbols |
 | `WEBULL_CONFIG_DIR` | (none) | **System env var only** (not in `.env`). Moves `.env` lookup and token storage to this directory |
@@ -186,7 +187,7 @@ Region-specific API documentation index: `references/llms_{region}.md` (e.g. `re
 
 | Feature | US | HK | JP | SG | TH | MY | UK | MX | BR | ZA |
 |---------|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
-| Stock trading | ✓ | ✓ (US/HK/CN) | ✓ (US/JP) | ✓ (US) | ✓ (US) | ✓ (US) | ✓ (US) | ✓ (US) | ✓ (US) | ✓ (US) |
+| Stock trading | ✓ | ✓ (US/HK/CN) | ✓ (US/JP) | ✓ (US/SG) | ✓ (US) | ✓ (US) | ✓ (US) | ✓ (US) | ✓ (US) | ✓ (US) |
 | Options | ✓ | ✓ (US only) | ✓ (US only) | ✓ (US only) | ✓ (US only) | ✓ (US only) | ✓ (US only) | ✓ (US only) | ✓ (US only) | ✗ |
 | Futures | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 | Crypto | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
@@ -235,10 +236,12 @@ Region-specific API documentation index: `references/llms_{region}.md` (e.g. `re
 
 - Configure SG with `WEBULL_REGION_ID=sg`; sandbox uses `WEBULL_ENVIRONMENT=uat`.
 - SG supports US stock/ETF trading for Singapore-based clients.
-- Supported order types: `MARKET`, `LIMIT`, `STOP_LOSS`, `STOP_LOSS_LIMIT`.
-- Time in force: `DAY`, `GTC`.
-- Trading sessions: `CORE`, `ALL`, `NIGHT`, `ALL_DAY`.
-- SG order market is `US` only.
+- SG supports SGX stock/ETF trading (`SG_STOCK` category, `SGD` currency) in addition to US stocks/ETFs.
+- SG order markets are `US` and `SG`; SG stock instrument categories are `US_STOCK`, `US_ETF`, and `SG_STOCK`.
+- SG market orders support `LIMIT` and `MARKET`; `MARKET` is `DAY` only. Preferred shares, `SHORT` side, and `STOP_LOSS` types are not supported.
+- SG market time in force: `DAY`, `GTC` (GTC is valid for 30 days). Only `entrust_type=QTY` is supported; `trading_session` is not applicable to SG market orders and is ignored.
+- SG market `quantity` must be a whole number and a multiple of the board lot (usually 100). Limits per order: 500,000 shares and SGD 1,000,000. The Skill enforces the local `WEBULL_MAX_ORDER_NOTIONAL_SGD` (default 13,000) and `WEBULL_MAX_ORDER_QUANTITY` (default 1,000) limits, which are lower than these API limits, so larger orders are rejected locally until the values are raised in `.env`; board lot, price step, and trading-hour rules are enforced by the API backend.
+- US market orders in SG support `MARKET`, `LIMIT`, `STOP_LOSS`, `STOP_LOSS_LIMIT` with `DAY` or `GTC`, and trading sessions `CORE`, `ALL`, `NIGHT`, `ALL_DAY`.
 - SG supports single-leg US options (`US_OPTION`): contracts, market data, positions, and the order lifecycle (preview, place, replace, cancel). Multi-leg option strategies are not supported.
 - No futures, crypto, event contracts, combo orders, or algo orders in SG region.
 

@@ -1,13 +1,14 @@
 """News data tools for Webull OpenAPI Skill.
 
-Provides: search_news, get_news_detail, get_stock_news (US only).
+Provides: search_news, get_news_detail, get_stock_news.
 """
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Optional
 
-from webull_skill.errors import handle_sdk_exception
+from webull_skill.errors import ValidationError, handle_sdk_exception
+from webull_skill.guards import validate_date_range
 from webull_skill.formatters import (
     extract_response_data,
     format_news_search,
@@ -35,11 +36,11 @@ def search_news(
 ) -> str:
     """Search US market news by keyword.
 
-    US market only.
 
     :param keyword: Search keyword, max 100 characters, required.
     :param start_date: Start date in yyyy-MM-dd format, None defaults to 7 days ago.
     :param end_date: End date in yyyy-MM-dd format, None defaults to today.
+        Must not be earlier than start_date.
     :param pagination_key: Pagination key from the previous page response;
         not returned on the last page.
     Returns: news list with news_id, title, summary, source, url,
@@ -49,6 +50,10 @@ def search_news(
         return "Parameter error: keyword must not be empty"
     if len(keyword) > MAX_NEWS_KEYWORD_LENGTH:
         return f"Parameter error: keyword must not exceed {MAX_NEWS_KEYWORD_LENGTH} characters"
+    try:
+        validate_date_range(start_date or None, end_date or None)
+    except ValidationError as e:
+        return f"Parameter error: {e.message}"
     try:
         data = extract_response_data(
             sdk.data.news.get_news_search(keyword, start_date, end_date, pagination_key)
@@ -65,7 +70,6 @@ def get_news_detail(
 ) -> str:
     """Query the full content of a US market news article by its ID.
 
-    US market only.
 
     :param news_id: News unique identifier, required.
     Returns: news detail with title, summary, source, url, publish_time,
@@ -87,7 +91,6 @@ def get_stock_news(
 ) -> str:
     """Query stock-related news list with optional sentiment filter.
 
-    US market only.
 
     :param symbol: Stock symbol, e.g. TSLA, required.
     :param sentiment: Sentiment filter: POSITIVE, NEGATIVE or NEUTRAL,

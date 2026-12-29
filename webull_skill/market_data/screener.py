@@ -260,7 +260,7 @@ def get_stock_unusual_activities(
 ) -> str:
     """Query recent unusual activity alerts for a stock.
 
-    US market only. Returns up to count most recent events within the last
+    Returns up to count most recent events within the last
     90 calendar days.
 
     :param symbol: Stock symbol, e.g. NVDA, optional (all symbols if omitted).

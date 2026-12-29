@@ -22,6 +22,7 @@ class SkillConfig:
     max_order_notional_hkd: float = 80_000.0
     max_order_notional_cnh: float = 70_000.0
     max_order_notional_jpy: float = 1_500_000.0
+    max_order_notional_sgd: float = 13_000.0
     max_order_quantity: float = 1_000.0
     symbol_whitelist: list[str] | None = None
     audit_log_file: str | None = None
@@ -35,6 +36,8 @@ class SkillConfig:
             return (self.max_order_notional_cnh, "CNH")
         elif market == "JP":
             return (self.max_order_notional_jpy, "JPY")
+        elif market == "SG":
+            return (self.max_order_notional_sgd, "SGD")
         else:
             return (self.max_order_notional_usd, "USD")
 
@@ -116,6 +119,7 @@ def load_config(env_file: str | None = None) -> SkillConfig:
         max_order_notional_hkd=_parse_float(os.environ.get("WEBULL_MAX_ORDER_NOTIONAL_HKD"), 80_000.0),
         max_order_notional_cnh=_parse_float(os.environ.get("WEBULL_MAX_ORDER_NOTIONAL_CNH"), 70_000.0),
         max_order_notional_jpy=_parse_float(os.environ.get("WEBULL_MAX_ORDER_NOTIONAL_JPY"), 1_500_000.0),
+        max_order_notional_sgd=_parse_float(os.environ.get("WEBULL_MAX_ORDER_NOTIONAL_SGD"), 13_000.0),
         max_order_quantity=_parse_float(os.environ.get("WEBULL_MAX_ORDER_QUANTITY"), 1_000.0),
         symbol_whitelist=_parse_whitelist(os.environ.get("WEBULL_SYMBOL_WHITELIST")),
         audit_log_file=os.environ.get("WEBULL_AUDIT_LOG_FILE") or None,

@@ -120,7 +120,7 @@ Orders are passed via `--order-json` (inline string) or `--order-file` (path to 
 | `combo_type` | Yes | string | `NORMAL` (single order). For combo: `MASTER`, `STOP_PROFIT`, `STOP_LOSS`, `OTO`, `OCO`, `OTOCO` |
 | `symbol` | Yes | string | Ticker symbol, e.g. `AAPL`, `00700`, `BTCUSD`, `ESZ5` |
 | `instrument_type` | Yes | string | `EQUITY`. Stock `place` / `preview` only. Do NOT include this field in `option-*`, `futures-*`, `crypto-place` or `event-*` JSON: those actions set it internally and reject it with `unexpected keyword argument 'instrument_type'` |
-| `market` | Yes | string | Region-dependent: US region `US`; HK region `US`, `HK`, `CN`; JP region `US`, `JP`; SG region `US` |
+| `market` | Yes | string | Region-dependent: US region `US`; HK region `US`, `HK`, `CN`; JP region `US`, `JP`; SG region `US`, `SG` |
 | `side` | Yes | string | `BUY`, `SELL`, `SHORT` |
 | `order_type` | Yes | string | See [Order Types by Market](#order-types-by-market) below |
 | `time_in_force` | Yes | string | See [Time in Force](#time-in-force) below |
@@ -637,6 +637,7 @@ Event replace example:
 | US event contracts | `LIMIT` only |
 | HK stocks | `ENHANCED_LIMIT`, `AT_AUCTION`, `AT_AUCTION_LIMIT` |
 | CN A-shares (via HK) | `LIMIT` only |
+| SG stocks/ETFs (SG region, `market=SG`) | `LIMIT`, `MARKET` (`MARKET` is `DAY` only; GTC valid 30 days) |
 
 ## Time in Force
 

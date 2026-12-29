@@ -175,12 +175,15 @@ webull-skill trading --action place --account-id <id> \
 | `WEBULL_MAX_ORDER_NOTIONAL_HKD` | Max order value for HK market (HKD) | `80000` |
 | `WEBULL_MAX_ORDER_NOTIONAL_CNH` | Max order value for CN market (CNH) | `70000` |
 | `WEBULL_MAX_ORDER_NOTIONAL_JPY` | Max order value for JP market (JPY) | `1500000` |
+| `WEBULL_MAX_ORDER_NOTIONAL_SGD` | Max order value for SG market (SGD) | `13000` |
 | `WEBULL_MAX_ORDER_QUANTITY` | Max order quantity | `1000` |
 | `WEBULL_SYMBOL_WHITELIST` | Allowed symbols (comma-separated) | (no restriction) |
 | `WEBULL_CONFIG_DIR` | Custom config directory for `.env` and token files | (none) |
 | `WEBULL_TOKEN_DIR` | Token storage directory | `<project_root>/conf/` |
 | `WEBULL_AUDIT_LOG_FILE` | Audit log file path | stderr only |
 | `WEBULL_LOG_LEVEL` | SDK log level | `WARNING` |
+
+> **SG market:** `WEBULL_MAX_ORDER_NOTIONAL_SGD` (default `13000`) and `WEBULL_MAX_ORDER_QUANTITY` (default `1000`) are local risk limits and are lower than the SG API per-order limits (500,000 shares and SGD 1,000,000). Orders above the local limits are rejected locally; raise the values in `.env` to place larger orders.
 
 > **Note:** `WEBULL_REGION_ID=us` represents **Webull US** ([developer.webull.com](https://developer.webull.com/apis/home)), `WEBULL_REGION_ID=hk` represents **Webull Hong Kong** ([developer.webull.hk](https://developer.webull.hk/apis/home)), `WEBULL_REGION_ID=jp` represents **Webull Japan** ([developer.webull.co.jp](https://developer.webull.co.jp/api-doc/)), `WEBULL_REGION_ID=sg` represents **Webull Singapore** ([developer.webull.com.sg](https://developer.webull.com.sg/apis/home)), `WEBULL_REGION_ID=my` represents **Webull Malaysia** ([developer.webull.com.my](https://developer.webull.com.my/apis/docs/)), `WEBULL_REGION_ID=uk` represents **Webull UK** ([developer.webull-uk.com](https://developer.webull-uk.com/apis/docs/)), `WEBULL_REGION_ID=mx` represents **Webull Mexico** ([developer.webull.com.mx](https://developer.webull.com.mx/apis/docs/)), `WEBULL_REGION_ID=br` represents **Webull Brazil** ([developer.webull.com.br](https://developer.webull.com.br/apis/docs/)), `WEBULL_REGION_ID=za` represents **Webull South Africa** ([developer.webull.co.za](https://developer.webull.co.za/apis/docs/)), and `WEBULL_REGION_ID=au` represents **Webull Australia** ([developer.webull.com.au](https://developer.webull.com.au/apis/docs/)). AU supports US stocks and ETFs only.
 
@@ -294,8 +297,8 @@ See [.env.example](.env.example) for the full configuration template.
 | Option Strategies | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Option Leg In/Out | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Algo Orders | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Order Markets | US | US, HK, CN | US, JP | US | US | US | US | US | US |
-| Instrument Categories | US_STOCK, US_ETF | US/HK/CN stock categories | US_STOCK, US_ETF | US_STOCK, US_ETF | US_STOCK, US_ETF | US_STOCK, US_ETF | US_STOCK, US_ETF | US_STOCK, US_ETF | US_STOCK, US_ETF |
+| Order Markets | US | US, HK, CN | US, JP | US, SG | US | US | US | US | US |
+| Instrument Categories | US_STOCK, US_ETF | US/HK/CN stock categories | US_STOCK, US_ETF | US_STOCK, US_ETF, SG_STOCK | US_STOCK, US_ETF | US_STOCK, US_ETF | US_STOCK, US_ETF | US_STOCK, US_ETF | US_STOCK, US_ETF |
 
 ### JP Configuration And Order Fields
 
@@ -328,8 +331,8 @@ JP stock orders and JP US option orders (`option-place` / `option-preview`) requ
 |-------|----------|----------------|
 | `account_tax_type` | Yes for JP stock `place` / `preview` and JP US option `option-place` / `option-preview` | `GENERAL`, `SPECIFIC` |
 | `margin_type` | Margin account only | `ONE_DAY`, `INDEFINITE` |
-| `trade_currency` | Stock orders only. Required for `CASH` accounts, optional for margin accounts | `USD`, `JPY` |
 | `position_intent` | Stock orders: margin account only. Option orders: any region (not region-specific; JP and SG require it for `BUY` in testing), not validated by the Skill and passed to the backend as is | `BUY_TO_OPEN`, `BUY_TO_CLOSE`, `SELL_TO_OPEN`, `SELL_TO_CLOSE` |
+| `trade_currency` | Stock orders only. Required for `CASH` accounts, optional for margin accounts | `USD`, `JPY` |
 | `close_contracts` | Optional JP-only close payload | Array of `{ "contract_id": "...", "quantity": ... }`, max 10 items |
 
 JP stock order example:
