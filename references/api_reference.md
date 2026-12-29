@@ -92,7 +92,7 @@
 
 | Feature | US | HK | JP | SG | TH | MY | UK | MX | BR | ZA |
 |---------|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
-| Stock trading | Yes | Yes (US/HK/CN) | Yes (US/JP) | Yes (US) | Yes (US) | Yes (US) | Yes (US) | Yes (US) | Yes (US) | Yes (US) |
+| Stock trading | Yes | Yes (US/HK/CN) | Yes (US/JP) | Yes (US/SG) | Yes (US) | Yes (US) | Yes (US) | Yes (US) | Yes (US) | Yes (US) |
 | Options trading (single-leg) | Yes | Yes (US only) | Yes (US only) | Yes (US only) | Yes (US only) | Yes (US only) | Yes (US only) | Yes (US only) | Yes (US only) | No |
 | Option strategies (multi-leg) | Yes | No | No | No | No | No | No | No | No | No |
 | Futures trading | Yes | Yes | No | No | No | No | No | No | No | No |
@@ -126,12 +126,17 @@
 - `account_tax_type` (`GENERAL`/`SPECIFIC`) is also required for JP US option orders (`option-place` / `option-preview`)
 - `position_intent` on JP option orders is passed to the backend without Skill-side validation
 
+### SG Market (SG region)
+- `LIMIT`, `MARKET` (`MARKET` is `DAY` only; `GTC` is valid for 30 days)
+- Instrument category `SG_STOCK`, settlement currency `SGD`; `quantity` must be a multiple of the board lot (usually 100); max 500,000 shares and SGD 1,000,000 per order
+- US market orders via SG: `LIMIT`, `MARKET`, `STOP_LOSS`, `STOP_LOSS_LIMIT`
+
 ## Time in Force
 
 | Value | US | HK | JP | SG/TH/MY/UK/MX/BR/ZA |
 |-------|:--:|:--:|:--:|:--:|
-| `DAY` | Yes | Yes | Yes (JP & US markets) | Yes |
-| `GTC` | Yes | Yes | Yes (US market only) | Yes |
+| `DAY` | Yes | Yes | Yes (JP & US markets) | Yes (SG: also SG market) |
+| `GTC` | Yes | Yes | Yes (US market only) | Yes (SG market `MARKET` orders: DAY only) |
 | `GTD` | Yes | No | No | No |
 | `IOC` | Yes | No | No | No |
 

@@ -9,6 +9,7 @@ Provides unified order validation including:
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import TYPE_CHECKING
 
 from webull_skill.constants import (
@@ -54,6 +55,35 @@ def validate_client_order_id(client_order_id: str | None) -> None:
             field="client_order_id",
         )
 
+def validate_date_range(
+    start_date: str | None,
+    end_date: str | None,
+    max_days: int | None = None,
+) -> None:
+    """Validate optional yyyy-MM-dd start/end dates, their order and span.
+
+    Order and span are checked only when both dates are provided. A span of
+    ``max_days`` days is allowed; ``end_date`` later than ``start_date`` plus
+    ``max_days`` days is rejected.
+    """
+    parsed = {}
+    for field, value in (("start_date", start_date), ("end_date", end_date)):
+        if value is None:
+            continue
+        try:
+            parsed[field] = datetime.strptime(value, "%Y-%m-%d").date()
+        except (TypeError, ValueError):
+            raise ValidationError(f"{field} must use yyyy-MM-dd format", field=field)
+    if "start_date" not in parsed or "end_date" not in parsed:
+        return
+    start, end = parsed["start_date"], parsed["end_date"]
+    if start > end:
+        raise ValidationError("start_date must not be later than end_date", field="start_date")
+    if max_days is not None and (end - start).days > max_days:
+        raise ValidationError(
+            f"Date range between start_date and end_date must not exceed {max_days} days",
+            field="end_date",
+        )
 if TYPE_CHECKING:
     from webull_skill.config import SkillConfig
     from webull_skill.region_config import RegionConfig
@@ -89,6 +119,7 @@ class OrderValidator:
         self._validate_order_type(params.get("order_type"), params.get("market"))
         self._validate_order_market(params.get("market"))
         self._validate_time_in_force(params.get("time_in_force"), params.get("market"))
+        self._validate_sg_market_order_tif(params)
         self._validate_trading_session(params.get("trading_session"))
         # Skip quantity/notional validation for AMOUNT entrust_type (fractional shares)
         if params.get("entrust_type") != "AMOUNT":
@@ -203,6 +234,8 @@ class OrderValidator:
         - US market: USD limit
         - HK market: HKD limit
         - CN market: CNH limit
+        - JP market: JPY limit
+        - SG market: SGD limit
         """
         if quantity is None or quantity <= 0:
             raise ValidationError(
@@ -318,6 +351,21 @@ class OrderValidator:
                 value=tif,
                 region_id=self.region_config.region_id,
                 valid_values=self.region_config.valid_time_in_force,
+            )
+
+    def _validate_sg_market_order_tif(self, params: dict) -> None:
+        """SG market MARKET orders only support DAY."""
+        market = params.get("market")
+        if (
+            self.region_config.region_id == "sg"
+            and market
+            and market.upper() == "SG"
+            and params.get("order_type") == "MARKET"
+            and params.get("time_in_force") != "DAY"
+        ):
+            raise ValidationError(
+                "Invalid time_in_force for SG MARKET order. Valid values: DAY",
+                field="time_in_force",
             )
 
     def _validate_trading_session(self, session: str | None) -> None:

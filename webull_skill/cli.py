@@ -94,17 +94,6 @@ MARKET_DATA_ACTIONS = [
 ]
 
 _US_ONLY_MARKET_DATA_ACTIONS = frozenset({
-    "market-sentiment",
-    "stock-unusual-activities",
-    "institution-search",
-    "institution-holdings",
-    "institution-holding-changes",
-    "insider-transactions",
-    "insider-holdings-overview",
-    "economic-calendar",
-    "news-search",
-    "news-detail",
-    "stock-news",
     "community-create-post",
     "community-create-comment",
     "community-hot-stocks",
@@ -301,11 +290,11 @@ def build_parser() -> argparse.ArgumentParser:
     mp.add_argument("--real-time-required", action="store_true")
     mp.add_argument("--extend-hour-required", action="store_true")
     mp.add_argument("--overnight-required", action="store_true")
-    mp.add_argument("--start-date", default="", help="Start date yyyy-MM-dd (economic calendar / news search)")
-    mp.add_argument("--end-date", default="", help="End date yyyy-MM-dd (economic calendar / news search)")
+    mp.add_argument("--start-date", default="", help="Start date yyyy-MM-dd (economic calendar / news search). Economic calendar history is available for up to 365 calendar days prior to the request date")
+    mp.add_argument("--end-date", default="", help="End date yyyy-MM-dd (economic calendar / news search). Must be on or after --start-date; economic calendar max 365 calendar days from --start-date")
     mp.add_argument("--pagination-key", default="", help="Cursor for paginated market data (institution/insider/economic/news/community/market-sectors/fund-dividends)")
     mp.add_argument("--keyword", default="",
-                    help="Search keyword (institution-search: name or CIK; news-search: news keyword; "
+                    help="Search keyword (institution-search: institution name or notable person name; news-search: news keyword; "
                          "community-posts-by-symbol: optional filter)")
     mp.add_argument("--news-id", default="", help="News unique identifier (news-detail)")
     mp.add_argument("--sentiment", default="", type=str.upper,

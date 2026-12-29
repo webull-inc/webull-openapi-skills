@@ -185,8 +185,16 @@ SG_REGION_CONFIG = RegionConfig(
     valid_trading_sessions=frozenset({"ALL", "ALL_DAY", "CORE", "NIGHT"}),
     valid_combo_types=frozenset({"NORMAL"}),
     valid_option_strategies=frozenset({"SINGLE"}),
-    valid_order_markets=frozenset({"US"}),
-    valid_market_categories=frozenset({"US_STOCK", "US_ETF"}),
+    valid_order_markets=frozenset({"US", "SG"}),
+    valid_market_categories=frozenset({"US_STOCK", "US_ETF", "SG_STOCK"}),
+    valid_order_types_by_market={
+        "SG": frozenset({"LIMIT", "MARKET"}),
+        "US": frozenset({"LIMIT", "MARKET", "STOP_LOSS", "STOP_LOSS_LIMIT"}),
+    },
+    valid_time_in_force_by_market={
+        "SG": frozenset({"DAY", "GTC"}),
+        "US": frozenset({"DAY", "GTC"}),
+    },
     asset_type_account_classes={
         "stock": frozenset({"INDIVIDUAL_CASH", "INDIVIDUAL_US_MARGIN", "INDIVIDUAL_MRGN"}),
         "option": frozenset({"INDIVIDUAL_CASH", "INDIVIDUAL_US_MARGIN", "INDIVIDUAL_MRGN"}),

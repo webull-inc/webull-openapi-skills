@@ -97,9 +97,7 @@ webull-skill market-data --action stock-noii-snapshot --symbol AAPL --imbalance-
 | `stock-high-dividend`        | High dividend yield ranking           | `--category US_STOCK --sort-by YIELD`                     |
 | `stock-52-week-high-low`     | 52-week high/low ranking              | `--category US_STOCK --rank-type NEW_HIGH`                |
 
-### Market Sentiment & Unusual Activities 
-
-These actions are only supported when `WEBULL_REGION_ID=us`.
+### Market Sentiment & Unusual Activities
 
 | Action | Description | Key Options |
 |--------|-------------|-------------|
@@ -229,22 +227,18 @@ webull-skill market-data --action stock-52-week-high-low --rank-type NEW_HIGH --
 | `fundamentals-fund-splits` | Fund split history | `--symbol QQQ` |
 | `fundamentals-fund-files` | Fund documents/files | `--symbol QQQ` |
 
-### Institutions, Insiders & Macro (US only)
-
-These actions are only supported when `WEBULL_REGION_ID=us`.
+### Institutions, Insiders & Macro
 
 | Action | Description | Key Options |
 |--------|-------------|-------------|
-| `institution-search` | Search institutions by name or CIK | `--keyword Bridgewater` |
+| `institution-search` | Search institutions by institution name or notable person name | `--keyword Bridgewater` |
 | `institution-holdings` | Institution 13F holdings | `--cik 0001350694 --pagination-key <cursor>` |
 | `institution-holding-changes` | Institution holding changes | `--cik 0001350694 --position CHANGE` |
 | `insider-transactions` | Insider transaction records | `--symbol NVDA --side BUY` |
 | `insider-holdings-overview` | Insider ownership overview | `--symbol NVDA --compare-months 3` |
-| `economic-calendar` | US macroeconomic calendar | `--start-date 2026-09-01 --end-date 2026-09-08` |
+| `economic-calendar` | US macroeconomic calendar (end date not earlier than start date, max 365 days) | `--start-date 2026-09-01 --end-date 2026-09-08` |
 
-## News (US only)
-
-These actions are only supported when `WEBULL_REGION_ID=us`.
+## News (All Regions)
 
 | Action | Description | Key Options |
 |--------|-------------|-------------|
@@ -459,6 +453,7 @@ Category determines which market's data you're querying. It varies by region:
 |----------|-------------|
 | `US_STOCK` | US stocks (traded via SG account) |
 | `US_ETF` | US ETFs (traded via SG account) |
+| `SG_STOCK` | Singapore stocks and ETFs listed on SGX |
 
 **EU Region (`WEBULL_REGION_ID=eu`):**
 
@@ -484,6 +479,8 @@ webull-skill market-data --action stock-snapshot --symbols 00700 --category HK_S
 
 # China Connect A-share
 webull-skill market-data --action stock-snapshot --symbols 600519 --category CN_STOCK
+# SG region SGX stock (must specify category for SGX symbols)
+webull-skill market-data --action stock-snapshot --symbols D05 --category SG_STOCK
 
 # JP region US stock
 WEBULL_REGION_ID=jp webull-skill market-data --action stock-snapshot --symbols AAPL --category US_STOCK

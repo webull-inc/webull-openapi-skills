@@ -10,14 +10,15 @@ Provides: get_capital_flow, get_industry_comparison, get_sec_filings,
           get_fund_dividends, get_fund_splits, get_fund_files,
           search_institutions, get_institution_holdings,
           get_institution_holding_changes, get_insider_transactions,
-          get_insider_holdings_overview, get_economic_calendar (US only).
+          get_insider_holdings_overview, get_economic_calendar.
 """
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Optional
 
-from webull_skill.errors import handle_sdk_exception
+from webull_skill.errors import ValidationError, handle_sdk_exception
+from webull_skill.guards import validate_date_range
 from webull_skill.formatters import (
     extract_response_data,
     format_capital_flow,
@@ -563,11 +564,11 @@ def search_institutions(
     keyword: str,
     pagination_key: Optional[str] = None,
 ) -> str:
-    """Search US institutional investors by name or SEC CIK number.
+    """Search institutional investors by institution name or notable person name,
+    with cursor pagination support.
 
-    US market only.
 
-    :param keyword: Search keyword (institution name or CIK), required.
+    :param keyword: Search keyword. Supports institution name or notable person name, required.
     :param pagination_key: Pagination key from the previous page response;
         not returned on the last page.
     Returns: institution list with cik, name, notable_people.
@@ -587,13 +588,16 @@ def get_institution_holdings(
     cik: str,
     pagination_key: Optional[str] = None,
 ) -> str:
-    """Query a US institution's 13F holdings. US market only.
+    """Query a US institution's 13F holdings.
 
     :param cik: Institution CIK number, required.
     :param pagination_key: Pagination key from the previous page response;
         not returned on the last page.
     Returns: 13F holdings list.
     """
+    if not isinstance(cik, str) or not cik.strip():
+        return "Parameter error: cik must not be empty"
+    cik = cik.strip()
     try:
         data = extract_response_data(
             sdk.data.fundamentals.get_institution_holdings(cik, pagination_key)
@@ -612,7 +616,6 @@ def get_institution_holding_changes(
 ) -> str:
     """Query US institutional holding changes filtered by position type.
 
-    US market only.
 
     :param cik: Fund CIK number, required.
     :param position: Position type: OPEN, CLOSE, or CHANGE, required.
@@ -620,6 +623,9 @@ def get_institution_holding_changes(
         not returned on the last page.
     Returns: holding change records.
     """
+    if not isinstance(cik, str) or not cik.strip():
+        return "Parameter error: cik must not be empty"
+    cik = cik.strip()
     if not isinstance(position, str):
         return "Parameter error: position must be one of OPEN, CLOSE, CHANGE"
     position = position.strip().upper()
@@ -645,7 +651,6 @@ def get_insider_transactions(
 ) -> str:
     """Query insider transaction records for a stock.
 
-    US market only.
 
     :param symbol: Stock symbol, e.g. NVDA, required.
     :param side: Transaction side filter: BUY or SELL, None to return all.
@@ -682,7 +687,6 @@ def get_insider_holdings_overview(
 ) -> str:
     """Query the insider ownership statistics overview for a stock.
 
-    US market only.
 
     :param symbol: Stock symbol, e.g. NVDA, required.
     :param compare_months: Comparison period in months: 1 (default) or 3.
@@ -701,6 +705,10 @@ def get_insider_holdings_overview(
         return handle_sdk_exception(e, "get_insider_holdings_overview", config.region_id)
 
 
+# Maximum span (days) between start_date and end_date for the economic calendar.
+_ECONOMIC_CALENDAR_MAX_DAYS = 365
+
+
 def get_economic_calendar(
     sdk: "SDKClient",
     config: "SkillConfig",
@@ -710,16 +718,23 @@ def get_economic_calendar(
 ) -> str:
     """Query the US macroeconomic event calendar.
 
-    US market only. Results are cursor-paginated, up to 30 events per page.
+    Results are cursor-paginated, up to 30 events per page.
 
-    :param start_date: Start date in yyyy-MM-dd format, None defaults to today.
-    :param end_date: End date in yyyy-MM-dd format, None defaults to
-        start date + 7 days.
+    :param start_date: Start date in yyyy-MM-dd format. Historical data is
+        available for up to 365 calendar days prior to the request date.
+        None defaults to today.
+    :param end_date: End date in yyyy-MM-dd format. Must be on or after
+        start_date, with a maximum date range of 365 calendar days from
+        start_date. None defaults to start date + 7 days.
     :param pagination_key: Pagination key from the previous page response;
         not returned on the last page.
     Returns: economic events with event_name, publish_date, period,
         unit, frequency, prior_value, is_fed_related.
     """
+    try:
+        validate_date_range(start_date or None, end_date or None, max_days=_ECONOMIC_CALENDAR_MAX_DAYS)
+    except ValidationError as e:
+        return f"Parameter error: {e.message}"
     try:
         data = extract_response_data(
             sdk.data.fundamentals.get_economic_calendars(
